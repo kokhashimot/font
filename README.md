@@ -11,7 +11,7 @@ kokhashimot 自作の欧文フォント。すべて SIL Open Font License 1.1 �
 | `DiaguturaSans/web/` | `DiaguturaSans-Light.woff2` / `.woff` | Diagutura Sans Light の Web 用 |
 | `DiaguturaSans/` | `preview.html` | Diagutura Sans Light の確認ツール（ブラウザで開く） |
 
-sqrnd 1.002 のアクセント付き文字・通貨・一部の記号は仮の字形です。今後変わることがあります。
+sqrnd 0.500 のアクセント付き文字・通貨・一部の記号は仮の字形です。今後変わることがあります。
 
 ## ライセンス
 
