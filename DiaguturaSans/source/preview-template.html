@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Diagutura Sans 確認ツール</title>
+<style>
+:root{--bg:#fff;--fg:#111;--sub:#666;--line:#ddd;--hi:#c8341b}
+body.dark{--bg:#111;--fg:#f2f2f2;--sub:#aaa;--line:#333;--hi:#ff7a5c}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.6 "Yu Gothic UI","Hiragino Sans",system-ui,sans-serif}
+main{max-width:1200px;margin:auto;padding:0 24px 80px}
+header{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap;padding:20px 0 8px}
+h1{font-size:18px;margin:0}h2{font-size:15px;margin:44px 0 10px;border-top:1px solid var(--line);padding-top:14px}
+.sub{color:var(--sub)}
+#bar{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 0;display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center}
+label{display:inline-flex;gap:6px;align-items:center;white-space:nowrap}
+output{display:inline-block;min-width:3.2em;font-variant-numeric:tabular-nums}
+button,select{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:3px 10px}
+button:hover{border-color:var(--fg)}:focus-visible{outline:2px solid var(--hi);outline-offset:2px}
+.presets{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0}
+.t{overflow-wrap:anywhere;white-space:pre-wrap}
+#text{outline-offset:8px;min-height:1.2em}
+#cmp{color:var(--sub);border-top:1px dashed var(--line);margin-top:16px;padding-top:10px}
+.w{display:grid;grid-template-columns:52px 1fr;align-items:baseline;border-bottom:1px solid var(--line);padding:4px 0}
+.w .t{white-space:nowrap;overflow:hidden}
+#gl{display:grid;grid-template-columns:minmax(240px,340px) 1fr;gap:24px;align-items:start}
+#big{position:sticky;top:70px}#big svg{width:100%;border:1px solid var(--line);display:block}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(56px,1fr));gap:4px}
+#grid button{font-size:30px;line-height:1.3;padding:6px 0;border-color:transparent}
+#grid button[aria-pressed=true]{border-color:var(--hi)}
+@media(max-width:700px){#gl{grid-template-columns:1fr}#big{position:static}}
+</style></head><body><main>
+<header><h1>Diagutura Sans Light 確認ツール</h1><span class="sub" id="ver"></span></header>
+<div id="bar">
+<label>形式 <select id="fmt"></select></label>
+<label>サイズ <input type="range" id="size" min="8" max="240" value="72"><output></output></label>
+<label>字間 <input type="range" id="track" min="-50" max="200" value="0"><output></output></label>
+<label>行間 <input type="range" id="lead" min="90" max="200" value="125"><output></output></label>
+<label><input type="checkbox" id="kern" checked>カーニング</label>
+<label><input type="checkbox" id="ss">斜線なしの0</label>
+<label><input type="checkbox" id="old">1.000と比べる</label>
+<label><input type="checkbox" id="dark">白黒反転</label>
+</div>
+<div class="presets" id="pre"></div>
+<div id="text" class="t f" contenteditable="plaintext-only" spellcheck="false" role="textbox" aria-multiline="true" aria-label="試し組みの文字"></div>
+<div id="cmp" hidden><span class="sub">1.000(大文字の字形だけ。数字や記号は未収録なので空白)</span><div class="t" id="oldt"></div></div>
+<h2>サイズ別</h2><div id="fall"></div>
+<h2>文字一覧 <span class="sub" id="cnt"></span></h2>
+<div id="gl"><div id="big"></div><div id="grid"></div></div>
+</main><script>
+const D=/*DATA*/null,$=i=>document.getElementById(i);
+const P={'名前':'Diagutura Sans','文章':'The quick brown fox jumps over the lazy dog.','大文字':'ABCDEFGHIJKLM\nNOPQRSTUVWXYZ','小文字':'abcdefghijklm\nnopqrstuvwxyz','数字':'0123456789\n¥3,800 10:45 100%','字間':'nnonnoo HHOHHOO\nnanbncndnengnhnin\nminimum illusion','詰め':'To Ta Ty Va We Yo Pa LT LV\nr, v. y. w, T. “A” L’O','mの隙間':'m mm minimum\nmammoth','似た字':'Il1 O0o 8B 5S 2Z\nrn m cl d','ローマ字':'Tōkyō Ōsaka Kyōto\nKōbe Suita','アクセント':'ÀÁÂÃÄÅ ÈÉÊË ÑÖØÜ Çß\nàáâãäå èéêë ñöøü çæœ'};
+const load=(n,b)=>{const u=Uint8Array.from(atob(b),c=>c.charCodeAt(0));const f=new FontFace(n,u);document.fonts.add(f);return f.load()};
+for(const k in D.fonts){$('fmt').add(new Option(k))}
+const ok=Promise.allSettled([...Object.entries(D.fonts).map(([k,b])=>load('DS-'+k,b)),load('DS-old',D.old)]);
+$('ver').textContent='Version '+D.version;$('cnt').textContent=D.glyphs.length+'字(空白を除く)。クリックで拡大';
+for(const k in P){const b=document.createElement('button');b.textContent=k;b.onclick=()=>{$('text').textContent=P[k];upd()};$('pre').append(b)}
+$('text').textContent=P['文章'];
+const fall=[96,72,48,36,24,18,14,12,10].map(s=>{const r=document.createElement('div');r.className='w';r.innerHTML=`<span class="sub">${s}px</span><div class="t f" style="font-size:${s}px;line-height:1.3"></div>`;$('fall').append(r);return r.lastChild});
+let cur=97;
+function upd(){
+ const fam=`"DS-${$('fmt').value}"`,s=$('size').value,t=$('track').value/1000,l=$('lead').value/100;
+ const st=document.getElementById('dyn')||document.head.appendChild(Object.assign(document.createElement('style'),{id:'dyn'}));
+ st.textContent=`.f,#grid button{font-family:${fam},"Adobe NotDef",monospace;font-kerning:${$('kern').checked?'normal':'none'};font-feature-settings:"ss01" ${+$('ss').checked}}.f{letter-spacing:${t}em}#text,#oldt{font-size:${s}px;line-height:${l}}#oldt{font-family:"DS-old";letter-spacing:${t}em}`;
+ $('size').nextElementSibling.value=s+'px';$('track').nextElementSibling.value=$('track').value;$('lead').nextElementSibling.value=l.toFixed(2);
+ document.body.classList.toggle('dark',$('dark').checked);$('cmp').hidden=!$('old').checked;
+ const x=$('text').textContent;$('oldt').textContent=x.replace(/[^A-Za-z\s]/g,' ');fall.forEach(e=>e.textContent=x.replace(/\n/g,' '));big();
+}
+function big(){
+ const g=D.glyphs.find(g=>g[0]===cur),w=g[2],m=D.m,W=Math.max(w+240,900),x=(W-w)/2,Y=v=>950-v;
+ const ln=[['アセンダー',m.asc],['大文字',m.cap],['小文字',m.x],['ベース',0],['ディセンダー',m.desc]].map(([n,v])=>`<line x1="0" x2="${W}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)" stroke-width="3"/><text x="8" y="${Y(v)-8}" font-size="26" fill="var(--sub)">${v}</text>`).join('');
+ $('big').innerHTML=`<svg viewBox="0 0 ${W} 1240" role="img" aria-label="${g[1]}">${ln}<path d="M${x} 0V1240M${x+w} 0V1240" stroke="var(--hi)" stroke-width="2" stroke-dasharray="10 8"/><text class="f" id="bg" x="${x}" y="950" font-size="1000" fill="var(--fg)" style="letter-spacing:0"></text></svg><div class="sub">${g[1]} / U+${cur.toString(16).toUpperCase().padStart(4,'0')} / 字幅 ${w}</div>`;
+ $('bg').textContent=String.fromCodePoint(cur);
+}
+for(const g of D.glyphs){const b=document.createElement('button');b.textContent=String.fromCodePoint(g[0]);b.title=g[1];b.setAttribute('aria-pressed',g[0]===cur);
+ b.onclick=()=>{$('grid').querySelector('[aria-pressed=true]')?.setAttribute('aria-pressed',false);b.setAttribute('aria-pressed',true);cur=g[0];big()};$('grid').append(b)}
+document.querySelectorAll('#bar input,#bar select').forEach(e=>e.addEventListener('input',upd));$('text').addEventListener('input',upd);
+ok.then(r=>{const n=[...Object.keys(D.fonts),'1.000'].filter((_,i)=>r[i].status!=='fulfilled');if(n.length)$('ver').textContent+=' / 読み込めない形式: '+n.join(', ');window.fontResult=n;upd()});upd();
+</script></body></html>

@@ -6,7 +6,9 @@ kokhashimot 自作の欧文フォント。すべて SIL Open Font License 1.1 �
 | --- | --- | --- |
 | `sqrnd/` | `sqrnd_outline.otf` | sqrnd のアウトライン版 |
 | `sqrnd/` | `sqrand.otf` | sqrnd の塗り版（sqrnd_outline の兄弟書体） |
-| `DiaguturaSans/` | `DiaguturaSans-Light.otf` | Diagutura Sans Light（大文字のみ。小文字の位置にも大文字の字形が入る） |
+| `DiaguturaSans/` | `DiaguturaSans-Light.otf` / `.ttf` | Diagutura Sans Light（大文字・小文字・数字・記号・アクセント付き文字） |
+| `DiaguturaSans/web/` | `DiaguturaSans-Light.woff2` / `.woff` | Diagutura Sans Light の Web 用 |
+| `DiaguturaSans/` | `preview.html` | Diagutura Sans Light の確認ツール（ブラウザで開く） |
 
 ## ライセンス
 
