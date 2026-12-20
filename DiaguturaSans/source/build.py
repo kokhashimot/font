@@ -439,11 +439,11 @@ def main(src,dst):
     f['maxp'].numGlyphs=len(f.getGlyphOrder())
     o=f['OS/2'];o.sxHeight=X;o.ulUnicodeRange1|=1<<31
     adv=[f['hmtx'][g][0] for g in f.getGlyphOrder()];o.xAvgCharWidth=round(sum(adv)/len(adv))
-    f['head'].fontRevision=1.005
+    f['head'].fontRevision=0.5
     for n in f['name'].names:
-        if n.nameID==5:n.string='Version 1.005'
-        if n.nameID==3:n.string='DiaguturaSans-Light-1.005'
-    if hasattr(top,'version'): top.version='1.005'
+        if n.nameID==5:n.string='Version 0.500'
+        if n.nameID==3:n.string='DiaguturaSans-Light-0.500'
+    if hasattr(top,'version'): top.version='0.500'
     addOpenTypeFeaturesFromString(f,kern())
     o.recalcUnicodeRanges(f);o.ulCodePageRange1|=1;o.usMaxContext=2   # Latin 1対応を宣言
     f.save(dst)
