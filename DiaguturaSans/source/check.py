@@ -34,5 +34,8 @@ def heights(g,y0,y1):   # 水平な縁の高さ
         elif op=='curveTo': cur=a[-1]
         elif op=='closePath' and cur[1]==st[1]: e.add(cur[1])
     return e
+bb=lambda g:b[o.getBestCmap()[ord(g)]] if len(g)==1 else b[g]
+test('尖った角のはみ出しが14(小文字の上下、Dの上)',[g for g,(i,v) in dict(n=(3,474),m=(3,474),r=(3,474),p=(3,474),u=(1,-14),a=(1,-14),d=(1,-14),q=(3,460),D=(3,714)).items() if round(bb(g)[i])!=v])
+test('丸のはみ出しが9(o O)',[g for g in 'oO' if (round(bb(g)[1]),round(bb(g)[3]))!=(-9,{'o':469,'O':709}[g])])
 test('水平の横線の太さが70(z Z E F L T)',[g for g,e in dict(z={0,70,390,460},Z={0,70,630,700},E={0,70,630,700},F={630,700},L={0,70},T={630,700}).items() if not e<=heights(g,0,0)])
 print(f"\n{o['name'].getDebugName(4)} {o['name'].getDebugName(5)} / {len(cm)}文字 / "+('すべて合格' if not bad else f'{bad}項目が不合格')); sys.exit(bool(bad))

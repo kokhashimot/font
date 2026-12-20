@@ -11,6 +11,8 @@ from booleanOperations.booleanGlyph import BooleanGlyph
 
 H=35            # 線幅70の半分
 X,ASC,DSC,OV=460,780,-200,9   # Futura寄り: xハイトを低く、アセンダーを大文字より高く
+# 斜めの線が尖って基準線に触れる角は、丸(OV)より大きくはみ出させる。面積が小さく、そのままでは浮いて見えるため
+PT=14   # 元の大文字 N M V W の尖った角(13〜14)に合わせる
 SL=0.306        # D/E/F/G/H の内側の横画と同じ右下がりの勾配
 TH=math.atan(SL); SEC=math.sqrt(1+SL*SL)
 d2r=math.radians
@@ -105,24 +107,24 @@ def rev(c):
     P=[c[0]]+[o[-1] for o in c[1]]
     return (P[-1],[('l',P[i]) if c[1][i][0]=='l' else ('c',c[1][i][2],c[1][i][1],P[i]) for i in range(len(P)-2,-1,-1)])
 BW=410; NW=370
-b_=bowl(BW,(X-H*SEC-SL*(BW-H)-H)/(1+SEC-SL))
+b_=bowl(BW,(X+PT-H*SEC-SL*(BW-H)-H)/(1+SEC-SL),X+PT)   # 丸は直線を挟まない円のまま
 G['b']=([stem(0,ASC)]+b_,60,40)
-G['p']=([stem(DSC,X,1)]+b_,60,40)
+G['p']=([stem(DSC,X+PT,1)]+b_,60,40)
 rb=rot(b_,BW)
-rstem=lambda y0,y1:rot([stem(X-y1,X-y0,y0==0)],BW)
+rstem=lambda y0,y1:rot([stem(X-y1,X-y0+(PT if y0==0 else 0),y0==0)],BW)
 G['d']=(rstem(0,ASC)+rb,40,60)
 G['q']=(rstem(DSC,X)+rb,40,60)
 G['a']=(rstem(0,X)+rb,40,60)
 gr=145
 G['g']=(rb+[stroke(('L',(BW-H,X),(BW-H,DSC-OV+H+gr)),('A',(BW-H-gr,DSC-OV+H+gr),gr,0,-140))],40,60)
-n=arch(NW,145)[0]
-G['n']=([stem(0,X,1)]+n,60,58)
+n=arch(NW,145,X+PT)[0]
+G['n']=([stem(0,X+PT,1)]+n,60,58)
 G['h']=([stem(0,ASC)]+n,60,58)
-G['u']=(rot([stem(0,X,1)]+n,NW),58,60)
-MW=325; ma=arch(MW,125)[0]
+G['u']=(rot([stem(0,X+PT,1)]+n,NW),58,60)
+MW=325; ma=arch(MW,125,X+PT)[0]
 # mは2つの肩をどちらも丸く落とし、2つ目は中央ステムから切り離して立ち上げる(作者の選択)
-G['m']=([stem(0,X,1)]+ma+shift(ma,MW-70),60,58)
-G['r']=([stem(0,X,1),bar(0,262,X)],60,12)
+G['m']=([stem(0,X+PT,1)]+ma+shift(ma,MW-70),60,58)
+G['r']=([stem(0,X+PT,1),bar(0,262,X+PT)],60,12)
 OW=X+2*OV;   # o/c/eは真円
 r=OW/2-H; yt=X+OV-H-r; yb=-OV+H+r; cx=OW/2
 G['o']=(ring(0,-OV,OW,X+OV),40,40)
@@ -262,7 +264,7 @@ U['G']=([stroke(('A',(co,cyt),ro,56,180),('L',(H,cyt),(H,cyb)),('A',(co,cyb),ro,
 oo=[stroke(('A',(co,cyt),ro,0,180),('L',(H,cyt),(H,cyb)),('A',(co,cyb),ro,180,360),('L',(OC-H,cyb),(OC-H,cyt)))]
 oo=[stroke(('A',(co,cyt),ro,0,180),('L',(H,cyt),(H,350))),stroke(('L',(H,350),(H,cyb)),('A',(co,cyb),ro,180,360),('L',(OC-H,cyb),(OC-H,cyt)))]
 U['Q']=(oo+[stroke(('L',(365,219),(660,35)))],45,28)
-D_=[stem(0,C,1)]+bowl(540,236,C)
+D_=[stem(0,C+PT,1)]+bowl(540,236,C+PT)
 U['D']=(D_,70,45)
 U['E']=([rect(0,0,70,C),rect(0,0,365,70),rect(0,630,315,C),bar(35,285,447+35*SL)],70,38)
 U['F']=([rect(0,0,70,C),rect(0,630,300,C),bar(35,272,412+35*SL)],70,28)
@@ -439,11 +441,11 @@ def main(src,dst):
     f['maxp'].numGlyphs=len(f.getGlyphOrder())
     o=f['OS/2'];o.sxHeight=X;o.ulUnicodeRange1|=1<<31
     adv=[f['hmtx'][g][0] for g in f.getGlyphOrder()];o.xAvgCharWidth=round(sum(adv)/len(adv))
-    f['head'].fontRevision=0.5
+    f['head'].fontRevision=0.501
     for n in f['name'].names:
-        if n.nameID==5:n.string='Version 0.500'
-        if n.nameID==3:n.string='DiaguturaSans-Light-0.500'
-    if hasattr(top,'version'): top.version='0.500'
+        if n.nameID==5:n.string='Version 0.501'
+        if n.nameID==3:n.string='DiaguturaSans-Light-0.501'
+    if hasattr(top,'version'): top.version='0.501'
     addOpenTypeFeaturesFromString(f,kern())
     o.recalcUnicodeRanges(f);o.ulCodePageRange1|=1;o.usMaxContext=2   # Latin 1対応を宣言
     f.save(dst)
